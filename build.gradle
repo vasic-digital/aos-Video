@@ -146,7 +146,7 @@ android {
         }
     }
     defaultConfig {
-        applicationId = "org.courville.nova"
+        applicationId = "atmosphere.nova.player"
         generatedDensities = []
         minSdkVersion 23
         targetSdkVersion 35
