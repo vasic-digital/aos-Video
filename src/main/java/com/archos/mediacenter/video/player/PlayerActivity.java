@@ -1056,6 +1056,17 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
         super.onPause();
         if (log.isDebugEnabled()) log.debug("onPause");
 
+        // ATMOSphere: Notify Presenter that video playback has stopped.
+        try {
+            Intent presenterIntent = new Intent("com.atmosphere.presenter.MEDIA_STATE_CHANGED");
+            presenterIntent.setPackage("com.atmosphere.presenter");
+            presenterIntent.putExtra("package", getPackageName());
+            presenterIntent.putExtra("state", "VIDEO_STOP");
+            sendBroadcast(presenterIntent);
+        } catch (Exception e) {
+            if (log.isDebugEnabled()) log.debug("ATMOSphere: Failed to notify Presenter stop: {}", e.getMessage());
+        }
+
         // Update last position for external player result reporting
         if (mIsExternalPlayer && mPlayer != null && mPlayer.isInPlaybackState()) {
             mLastPosition = mPlayer.getCurrentPosition();
@@ -3045,6 +3056,21 @@ public class PlayerActivity extends AppCompatActivity implements PlayerControlle
         mPlayer.setSurfaceController(mSurfaceController);
         mPlayer.setWindow(getWindow());
         if (log.isDebugEnabled()) log.debug("start: {}", intent);
+
+        // ATMOSphere: Notify Presenter that video playback is starting.
+        // Nova uses its own FFmpeg decoder (avos), not Android MediaCodec,
+        // so the framework-level MediaCodec hook doesn't fire. This broadcast
+        // tells Presenter to show the video overlay and track playback state.
+        try {
+            Intent presenterIntent = new Intent("com.atmosphere.presenter.MEDIA_STATE_CHANGED");
+            presenterIntent.setPackage("com.atmosphere.presenter");
+            presenterIntent.putExtra("package", getPackageName());
+            presenterIntent.putExtra("state", "VIDEO_START");
+            presenterIntent.putExtra("title", mTitle != null ? mTitle : "");
+            sendBroadcast(presenterIntent);
+        } catch (Exception e) {
+            if (log.isDebugEnabled()) log.debug("ATMOSphere: Failed to notify Presenter: {}", e.getMessage());
+        }
         if (mBufferView != null)
             mBufferView.setText("");
         mHandler.removeMessages(MSG_PROGRESS_VISIBLE);
