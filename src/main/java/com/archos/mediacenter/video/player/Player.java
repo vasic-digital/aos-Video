@@ -1297,6 +1297,12 @@ public class Player implements IPlayerControl,
 
     public void onSubtitle(IMediaPlayer mp, Subtitle subtitle) {
         if (log.isDebugEnabled()) log.debug("onSubtitle");
+        // QA 26.04.01 User #6 Tier C3 — forward to ATMOSphere Presenter
+        // so the subtitle shows on the secondary HDMI display when this
+        // Nova task is routed to TV. Best-effort — the forwarder silently
+        // no-ops on non-ATMOSphere builds.
+        com.archos.mediacenter.video.player.AtmosphereSubtitleForwarder
+                .forward(subtitle);
         if (mPlayerListener != null) {
             mPlayerListener.onSubtitle(subtitle);
         }
