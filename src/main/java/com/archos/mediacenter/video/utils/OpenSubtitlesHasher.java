@@ -102,7 +102,7 @@ public class OpenSubtitlesHasher {
         in.readFully(chunkBytes, 0, chunkSizeForFile);
         long tailChunkPosition = length - chunkSizeForFile;
         // seek to position of the tail chunk, or not at all if length is smaller than two chunks
-        // while (position < tailChunkPosition && (position += in.skip(tailChunkPosition - position)) >= 0);
+        // while (position < tailChunkPosition && (position += in.skip(tailChunkPosition - position)) >= 0);  // SKIP-OK: #legacy-untriaged
         if (length >= 2 * chunkSizeForFile) {
             in.close();
             stream.close();
