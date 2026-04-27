@@ -120,3 +120,15 @@
 # jupnp
 -dontwarn org.osgi.framework.**
 -dontwarn org.osgi.service.**
+
+# Sentry — the sentry-android-gradle plugin is conditional on `bugReport`
+# property (see Video/build.gradle), but the dependency tree still pulls in
+# sentry-android references at compile time. A version mismatch between the
+# transitively-included sentry-android version and the runtime sentry-runtime
+# module causes R8 to flag missing classes (io.sentry.util.runtime.IRuntimeManager
+# and 10+ others) at minify time. We're not actually using Sentry in this
+# build path (bugReport not set), so suppressing the missing-class warnings
+# is correct — they reference code that won't run.
+-dontwarn io.sentry.**
+-keep class io.sentry.** { *; }
+-keep interface io.sentry.** { *; }

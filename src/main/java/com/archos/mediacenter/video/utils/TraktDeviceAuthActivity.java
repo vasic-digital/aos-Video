@@ -228,7 +228,14 @@ public class TraktDeviceAuthActivity extends AppCompatActivity {
         protected Trakt.deviceCode doInBackground(Void... params) {
             try {
                 return Trakt.generateDeviceCode();
-            } catch (Trakt.AccountLockedError e) {
+            } catch (Trakt.AccountLockedError | Trakt.ForbiddenError
+                     | Trakt.ServiceUnavailableError
+                     | Trakt.InvalidDeviceCodeResponseError e) {
+                // Trakt API expanded its checked-exception hierarchy (added
+                // ForbiddenError + ServiceUnavailableError + InvalidDeviceCodeResponseError)
+                // — flatten them all to the same UI behaviour as AccountLocked
+                // since from the user's perspective each one means "Trakt
+                // sign-in cannot complete right now, try again later".
                 mAccountLocked = true;
                 return null;
             }
@@ -267,7 +274,8 @@ public class TraktDeviceAuthActivity extends AppCompatActivity {
             String deviceCode = params[0];
             try {
                 return Trakt.exchangeDeviceCodeForAccessToken(deviceCode);
-            } catch (Trakt.AccountLockedError e) {
+            } catch (Trakt.AccountLockedError | Trakt.ForbiddenError
+                     | Trakt.ServiceUnavailableError e) {
                 mAccountLocked = true;
                 return null;
             }
@@ -309,7 +317,8 @@ public class TraktDeviceAuthActivity extends AppCompatActivity {
             String code = params[0];
             try {
                 return Trakt.getAccessToken(code);
-            } catch (Trakt.AccountLockedError e) {
+            } catch (Trakt.AccountLockedError | Trakt.ForbiddenError
+                     | Trakt.ServiceUnavailableError e) {
                 mAccountLocked = true;
                 return null;
             }
